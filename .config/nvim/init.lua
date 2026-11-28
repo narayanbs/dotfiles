@@ -29,14 +29,16 @@ opt.tabstop = 2
 opt.shiftwidth = 2
 opt.expandtab = true
 opt.confirm = true
+opt.winborder = "rounded"
+opt.cmdheight = 0
 
-----------------
+-----------------------------
 -- Plugins
 ----------------------------------------------
 vim.pack.add({
-
 	-- colorscheme
 	"https://github.com/rmehri01/onenord.nvim",
+
 	-- tree-sitter-manager
 	"https://github.com/romus204/tree-sitter-manager.nvim",
 
@@ -45,17 +47,14 @@ vim.pack.add({
 	"https://github.com/mason-org/mason.nvim",
 	"https://github.com/mason-org/mason-lspconfig.nvim",
 	-- completion plugin
-	{ src = "https://github.com/saghen/blink.cmp", version = vim.version.range("^1") },
+	{ src = "https://github.com/nvim-mini/mini.completion", version = "stable" },
 	-- formatter
 	"https://github.com/stevearc/conform.nvim",
-	-- notifications
-	"https://github.com/rcarriga/nvim-notify",
-	"https://github.com/MunifTanjim/nui.nvim",
-	"https://github.com/folke/noice.nvim",
 
+	-- others
 	"https://github.com/nvim-lua/plenary.nvim", -- library dependency
 	"https://github.com/nvim-tree/nvim-web-devicons", -- library dependency
-
+	"https://github.com/MunifTanjim/nui.nvim", -- library dependency
 	"https://github.com/nvim-neo-tree/neo-tree.nvim", -- explorer
 	"https://github.com/nvim-lualine/lualine.nvim", -- status line
 	"https://github.com/akinsho/bufferline.nvim", -- buffer line
@@ -127,24 +126,8 @@ require("lualine").setup({
 	},
 })
 
--- blink completion engine
-
-require("blink.cmp").setup({
-	completion = {
-		documentation = {
-			auto_show = true,
-		},
-	},
-
-	-- default blink keymaps
-	keymap = {
-		preset = "enter",
-	},
-
-	fuzzy = {
-		implementation = "lua",
-	},
-})
+-- mini completion
+require("mini.completion").setup({})
 
 local capabilities = {
 	textDocument = {
@@ -155,15 +138,14 @@ local capabilities = {
 	},
 }
 
-capabilities = require("blink.cmp").get_lsp_capabilities(capabilities)
+capabilities = require("mini.completion").get_lsp_capabilities(capabilities)
 
 -- lsp server installation and configuration
 vim.lsp.config("*", {
 	capabilities = capabilities,
 })
 
--- For line with problems, show message at the end of line
-vim.diagnostic.config({ virtual_text = true })
+vim.diagnostic.config({ virtual_text = true }) -- for line with problems, show message at end of line
 
 vim.lsp.enable({
 	"clangd",
@@ -179,23 +161,57 @@ require("mason-lspconfig").setup({
 	ensure_installed = { "lua_ls", "gopls", "pyright", "emmet_language_server", "ts_ls" },
 })
 
-require("noice").setup({
-	lsp = {
-		progress = { enabled = false },
-		override = {
-			["vim.lsp.util.convert_input_to_markdown_lines"] = true,
-			["vim.lsp.util.stylize_markdown"] = true,
-		},
-	},
-	presets = {
-		bottom_search = true, -- use a classic bottom cmdline for search
-		command_palette = true, -- position the cmdline and popupmenu together
-		long_message_to_split = true, -- long messages will be sent to a split
-		inc_rename = false, -- enables an input dialog for inc-rename.nvim
-		lsp_doc_border = true, -- add a border to hover docs and signature help
-	},
+
+------------- ui2
+require('vim._core.ui2').enable({
+
+  enable = true, -- Whether to enable or disable the UI.
+
+  msg = { -- Options related to the message module.
+
+    ---@type 'cmd'|'msg' Default message target, either in the
+
+    ---cmdline or in a separate ephemeral message window.
+
+    ---@type string|table<string, 'cmd'|'msg'|'pager'> Default message target
+
+    ---or table mapping |ui-messages| kinds and triggers to a target.
+
+    -- targets = 'cmd',
+    targets = 'msg',
+
+    cmd = { -- Options related to messages in the cmdline window.
+
+      height = 0.5 -- Maximum height while expanded for messages beyond 'cmdheight'.
+
+    },
+
+    dialog = { -- Options related to dialog window.
+
+      height = 0.5, -- Maximum height.
+
+    },
+
+    msg = { -- Options related to msg window.
+
+      height = 0.5, -- Maximum height.
+
+      timeout = 4000, -- Time a message is visible in the message window.
+
+    },
+
+    pager = { -- Options related to message window.
+
+      height = 1, -- Maximum height.
+
+    },
+
+  },
+
 })
 
+
+-- formatter
 require("conform").setup({
 	formatters_by_ft = {
 		c = { "clang-format" },
